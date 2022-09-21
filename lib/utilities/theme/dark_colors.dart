@@ -1,158 +1,277 @@
 import 'package:flutter/material.dart';
+import 'package:stackwallet/utilities/theme/color_theme.dart';
 
-abstract class DarkColors {
-  static const Color background = Color(0xFF2A2D34);
-  static const Color overlay = Color(0xFF111215);
+class DarkColors extends StackColorTheme {
+  @override
+  Color get background => const Color(0xFF2A2D34);
+  @override
+  Color get overlay => const Color(0xFF111215);
 
-  static const Color accentColorBlue = Color(0xFF111215);
-  static const Color accentColorGreen = Color(0xFF4CC0A0);
-  static const Color accentColorYellow = Color(0xFFF7D65D);
-  static const Color accentColorRed = Color(0xFFD34E50);
-  static const Color accentColorOrange = Color(0xFFFEA68D);
-  static const Color accentColorDark = Color(0xFFF3F3F3);
+  @override
+  Color get accentColorBlue => const Color(0xFF111215);
+  @override
+  Color get accentColorGreen => const Color(0xFF4CC0A0);
+  @override
+  Color get accentColorYellow => const Color(0xFFF7D65D);
+  @override
+  Color get accentColorRed => const Color(0xFFD34E50);
+  @override
+  Color get accentColorOrange => const Color(0xFFFEA68D);
+  @override
+  Color get accentColorDark => const Color(0xFFF3F3F3);
 
-  static const Color textDark = Color(0xFFF3F3F3);
-  static const Color textDark2 = Color(0xFFF3F3F3);
-  static const Color textDark3 = Color(0xFFF3F3F3);
-  static const Color textSubtitle1 = Color(0xFFF3F3F3);
-  static const Color textSubtitle2 = Color(0xFF969696);
-  static const Color textSubtitle3 = Color(0xFFA9ACAC);
-  static const Color textSubtitle4 = Color(0xFF8E9192);
-  static const Color textSubtitle5 = Color(0xFF747778);
-  static const Color textSubtitle6 = Color(0xFF414141);
-  static const Color textWhite = Color(0xFF232323);
+  @override
+  Color get textDark => const Color(0xFFF3F3F3);
+  @override
+  Color get textDark2 => const Color(0xFFDBDBDB);
+  @override
+  Color get textDark3 => const Color(0xFFEEEFF1);
+  @override
+  Color get textSubtitle1 => const Color(0xFF9E9E9E);
+  @override
+  Color get textSubtitle2 => const Color(0xFF969696);
+  @override
+  Color get textSubtitle3 => const Color(0xFFA9ACAC);
+  @override
+  Color get textSubtitle4 => const Color(0xFF8E9192);
+  @override
+  Color get textSubtitle5 => const Color(0xFF747778);
+  @override
+  Color get textSubtitle6 => const Color(0xFF414141);
+  @override
+  Color get textWhite => const Color(0xFF232323);
+
+  @override
+  Color get textError => const Color(0xFFF37475);
 
   // button background
-  static const Color buttonBackPrimary = Color(0xFF4C86E9);
-  static const Color buttonBackSecondary = Color(0xFF444E5C);
-  static const Color buttonBackPrimaryDisabled = Color(0xFF38517C);
-  static const Color buttonBackSecondaryDisabled = Color(0xFF3B3F46);
-  static const Color buttonBackBorder = Color(0xFF4C86E9);
-  static const Color buttonBackBorderDisabled = Color(0xFF314265);
+  @override
+  Color get buttonBackPrimary => const Color(0xFF4C86E9);
+  @override
+  Color get buttonBackSecondary => const Color(0xFF444E5C);
+  @override
+  Color get buttonBackPrimaryDisabled => const Color(0xFF38517C);
+  @override
+  Color get buttonBackSecondaryDisabled => const Color(0xFF3B3F46);
+  @override
+  Color get buttonBackBorder => const Color(0xFF4C86E9);
+  @override
+  Color get buttonBackBorderDisabled => const Color(0xFF314265);
 
-  static const Color numberBackDefault = Color(0xFF484B51);
-  static const Color numpadBackDefault = Color(0xFF4C86E9);
-  static const Color bottomNavBack = Color(0xFFA2A2A2);
+  @override
+  Color get numberBackDefault => const Color(0xFF484B51);
+  @override
+  Color get numpadBackDefault => const Color(0xFF4C86E9);
+  @override
+  Color get bottomNavBack => const Color(0xFFA2A2A2);
 
   // button text/element
-  static const Color buttonTextPrimary = Color(0xFFFFFFFF);
-  static const Color buttonTextSecondary = Color(0xFFFFFFFF);
-  static const Color buttonTextPrimaryDisabled = Color(0xFFFFFFFF);
-  static const Color buttonTextSecondaryDisabled = Color(0xFF6A6C71);
-  static const Color buttonTextBorder = Color(0xFF4C86E9);
-  static const Color buttonTextDisabled = Color(0xFF314265);
-  static const Color buttonTextBorderless = Color(0xFF4C86E9);
-  static const Color buttonTextBorderlessDisabled = Color(0xFFB6B6B6);
-  static const Color numberTextDefault = Color(0xFFFFFFFF);
-  static const Color numpadTextDefault = Color(0xFFFFFFFF);
-  static const Color bottomNavText = Color(0xFFFFFFFF);
+  @override
+  Color get buttonTextPrimary => const Color(0xFFFFFFFF);
+  @override
+  Color get buttonTextSecondary => const Color(0xFFFFFFFF);
+  @override
+  Color get buttonTextPrimaryDisabled => const Color(0xFFFFFFFF);
+  @override
+  Color get buttonTextSecondaryDisabled => const Color(0xFF6A6C71);
+  @override
+  Color get buttonTextBorder => const Color(0xFF4C86E9);
+  @override
+  Color get buttonTextDisabled => const Color(0xFF314265);
+  @override
+  Color get buttonTextBorderless => const Color(0xFF4C86E9);
+  @override
+  Color get buttonTextBorderlessDisabled => const Color(0xFFB6B6B6);
+  @override
+  Color get numberTextDefault => const Color(0xFFFFFFFF);
+  @override
+  Color get numpadTextDefault => const Color(0xFFFFFFFF);
+  @override
+  Color get bottomNavText => const Color(0xFFFFFFFF);
 
-  // switch background
-  static const Color switchBGOn = Color(0xFF4C86E9);
-  static const Color switchBGOff = Color(0xFFC1D9FF);
-  static const Color switchBGDisabled = Color(0xFFB5B7BA);
-
-  // switch circle
-  static const Color switchCircleOn = Color(0xFFC9DDFF);
-  static const Color switchCircleOff = Color(0xFFFFFFFF);
-  static const Color switchCircleDisabled = Color(0xFFFFFFFF);
+  // switch
+  @override
+  Color get switchBGOn => const Color(0xFF4C86E9);
+  @override
+  Color get switchBGOff => const Color(0xFFC1D9FF);
+  @override
+  Color get switchBGDisabled => const Color(0xFFB5B7BA);
+  @override
+  Color get switchCircleOn => const Color(0xFFC9DDFF);
+  @override
+  Color get switchCircleOff => const Color(0xFFFFFFFF);
+  @override
+  Color get switchCircleDisabled => const Color(0xFFFFFFFF);
 
   // step indicator background
-  static const Color stepIndicatorBGCheck = Color(0xFF4C86E9);
-  static const Color stepIndicatorBGNumber = Color(0xFF4C86E9);
-  static const Color stepIndicatorBGInactive = Color(0xFF3B3F46);
-  static const Color stepIndicatorBGLines = Color(0xFF747474);
-  static const Color stepIndicatorIconText = Color(0xFFFFFFFF);
-  static const Color stepIndicatorIconNumber = Color(0xFFFFFFFF);
-  static const Color stepIndicatorIconInactive = Color(0xFF747474);
+  @override
+  Color get stepIndicatorBGCheck => const Color(0xFF4C86E9);
+  @override
+  Color get stepIndicatorBGNumber => const Color(0xFF4C86E9);
+  @override
+  Color get stepIndicatorBGInactive => const Color(0xFF3B3F46);
+  @override
+  Color get stepIndicatorBGLines => const Color(0xFF4C86E9);
+  @override
+  Color get stepIndicatorBGLinesInactive => const Color(0xFF3B3F46);
+  @override
+  Color get stepIndicatorIconText => const Color(0xFFFFFFFF);
+  @override
+  Color get stepIndicatorIconNumber => const Color(0xFFFFFFFF);
+  @override
+  Color get stepIndicatorIconInactive => const Color(0xFF747474);
 
   // checkbox
-  static const Color checkboxBGChecked = Color(0xFF4C86E9);
-  static const Color checkboxBorderEmpty = Color(0xFF8E9192);
-  static const Color checkboxBGDisabled = Color(0xFF4C86E9);
-  static const Color checkboxIconChecked = Color(0xFFFFFFFF); // ??
-  static const Color checkboxIconDisabled = Color(0xFFFFFFFF); // ??
-  static const Color checkboxTextLabel = Color(0xFFFFFFFF); // ??
+  @override
+  Color get checkboxBGChecked => const Color(0xFF4C86E9);
+  @override
+  Color get checkboxBorderEmpty => const Color(0xFF8E9192);
+  @override
+  Color get checkboxBGDisabled => const Color(0xFFADC7EC);
+  @override
+  Color get checkboxIconChecked => const Color(0xFFFFFFFF);
+  @override
+  Color get checkboxIconDisabled => const Color(0xFFFFFFFF);
+  @override
+  Color get checkboxTextLabel => const Color(0xFFFFFFFF);
 
   // snack bar
-  static const Color snackBarBackSuccess = Color(0xFF8EF5C3);
-  static const Color snackBarBackError = Color(0xFFFFB4A9);
-  static const Color snackBarBackInfo = Color(0xFFB4C4FF);
-  static const Color snackBarTextSuccess = Color(0xFF003921);
-  static const Color snackBarTextError = Color(0xFF690001);
-  static const Color snackBarTextInfo = Color(0xFF00297A);
+  @override
+  Color get snackBarBackSuccess => const Color(0xFF8EF5C3);
+  @override
+  Color get snackBarBackError => const Color(0xFFFFB4A9);
+  @override
+  Color get snackBarBackInfo => const Color(0xFFB4C4FF);
+  @override
+  Color get snackBarTextSuccess => const Color(0xFF003921);
+  @override
+  Color get snackBarTextError => const Color(0xFF690001);
+  @override
+  Color get snackBarTextInfo => const Color(0xFF00297A);
 
   // icons
-  static const Color bottomNavIconBack = Color(0xFF7F8185);
-  static const Color bottomNavIconIcon = Color(0xFFFFFFFF);
+  @override
+  Color get bottomNavIconBack => const Color(0xFF7F8185);
+  @override
+  Color get bottomNavIconIcon => const Color(0xFFFFFFFF);
 
-  static const Color topNavIconPrimary = Color(0xFFFFFFFF);
-  static const Color topNavIconGreen = Color(0xFF4CC0A0);
-  static const Color topNavIconYellow = Color(0xFFF7D65D);
-  static const Color topNavIconRed = Color(0xFFD34E50);
+  @override
+  Color get topNavIconPrimary => const Color(0xFFFFFFFF);
+  @override
+  Color get topNavIconGreen => const Color(0xFF4CC0A0);
+  @override
+  Color get topNavIconYellow => const Color(0xFFF7D65D);
+  @override
+  Color get topNavIconRed => const Color(0xFFD34E50);
 
-  static const Color settingsIconBack = Color(0xFFE0E3E3);
-  static const Color settingsIconIcon = Color(0xFF232323);
-  static const Color settingsIconBack2 = Color(0xFF94D6C4);
-  static const Color settingsIconElement = Color(0xFF00A578);
+  @override
+  Color get settingsIconBack => const Color(0xFFE0E3E3);
+  @override
+  Color get settingsIconIcon => const Color(0xFF232323);
+  @override
+  Color get settingsIconBack2 => const Color(0xFF94D6C4);
+  @override
+  Color get settingsIconElement => const Color(0xFF00A578);
 
   // text field
-  static const Color textFieldActiveBG = Color(0xFF4C5360);
-  static const Color textFieldDefaultBG = Color(0xFF444953);
-  static const Color textFieldErrorBG = Color(0xFFFFB4A9);
-  static const Color textFieldSuccessBG = Color(0xFFB9E9D4);
+  @override
+  Color get textFieldActiveBG => const Color(0xFF4C5360);
+  @override
+  Color get textFieldDefaultBG => const Color(0xFF444953);
+  @override
+  Color get textFieldErrorBG => const Color(0xFFFFB4A9);
+  @override
+  Color get textFieldSuccessBG => const Color(0xFFB9E9D4);
 
-  static const Color textFieldActiveSearchIconLeft = Color(0xFFA9ACAC);
-  static const Color textFieldDefaultSearchIconLeft = Color(0xFFA9ACAC);
-  static const Color textFieldErrorSearchIconLeft = Color(0xFF690001);
-  static const Color textFieldSuccessSearchIconLeft = Color(0xFF003921);
+  @override
+  Color get textFieldActiveSearchIconLeft => const Color(0xFFA9ACAC);
+  @override
+  Color get textFieldDefaultSearchIconLeft => const Color(0xFFA9ACAC);
+  @override
+  Color get textFieldErrorSearchIconLeft => const Color(0xFF690001);
+  @override
+  Color get textFieldSuccessSearchIconLeft => const Color(0xFF003921);
 
-  static const Color textFieldActiveText = Color(0xFFFFFFFF);
-  static const Color textFieldDefaultText = Color(0xFFA9ACAC);
-  static const Color textFieldErrorText = Color(0xFF000000);
-  static const Color textFieldSuccessText = Color(0xFF000000);
+  @override
+  Color get textFieldActiveText => const Color(0xFFFFFFFF);
+  @override
+  Color get textFieldDefaultText => const Color(0xFFA9ACAC);
+  @override
+  Color get textFieldErrorText => const Color(0xFF000000);
+  @override
+  Color get textFieldSuccessText => const Color(0xFF000000);
 
-  static const Color textFieldActiveLabel = Color(0xFFA9ACAC);
-  static const Color textFieldErrorLabel = Color(0xFF690001);
-  static const Color textFieldSuccessLabel = Color(0xFF003921);
+  @override
+  Color get textFieldActiveLabel => const Color(0xFFA9ACAC);
+  @override
+  Color get textFieldErrorLabel => const Color(0xFF690001);
+  @override
+  Color get textFieldSuccessLabel => const Color(0xFF003921);
 
-  static const Color textFieldActiveSearchIconRight = Color(0xFFC4C7C7);
-  static const Color textFieldDefaultSearchIconRight = Color(0xFF747778);
-  static const Color textFieldErrorSearchIconRight = Color(0xFF690001);
-  static const Color textFieldSuccessSearchIconRight = Color(0xFF003921);
+  @override
+  Color get textFieldActiveSearchIconRight => const Color(0xFFC4C7C7);
+  @override
+  Color get textFieldDefaultSearchIconRight => const Color(0xFF747778);
+  @override
+  Color get textFieldErrorSearchIconRight => const Color(0xFF690001);
+  @override
+  Color get textFieldSuccessSearchIconRight => const Color(0xFF003921);
 
   // settings item level2
-  static const Color settingsItem2ActiveBG = Color(0xFF484B51);
-  static const Color settingsItem2ActiveText = Color(0xFFFFFFFF);
-  static const Color settingsItem2ActiveSub = Color(0xFF9E9E9E);
+  @override
+  Color get settingsItem2ActiveBG => const Color(0xFF484B51);
+  @override
+  Color get settingsItem2ActiveText => const Color(0xFFFFFFFF);
+  @override
+  Color get settingsItem2ActiveSub => const Color(0xFF9E9E9E);
 
   // radio buttons
-  static const Color radioButtonIconBorder = Color(0xFF4C86E9);
-  static const Color radioButtonIconBorderDisabled = Color(0xFF9E9E9E);
-  static const Color radioButtonBorderEnabled = Color(0xFF4C86E9);
-  static const Color radioButtonBorderDisabled = Color(0xFFCDCDCD);
-  static const Color radioButtonIconCircle = Color(0xFF9E9E9E);
-  static const Color radioButtonIconEnabled = Color(0xFF4C86E9);
-  static const Color radioButtonTextEnabled = Color(0xFF44464E);
-  static const Color radioButtonTextDisabled = Color(0xFF44464E);
-  static const Color radioButtonLabelEnabled = Color(0xFF8E9192);
-  static const Color radioButtonLabelDisabled = Color(0xFF8E9192);
+  @override
+  Color get radioButtonIconBorder => const Color(0xFF4C86E9);
+  @override
+  Color get radioButtonIconBorderDisabled => const Color(0xFF9E9E9E);
+  @override
+  Color get radioButtonBorderEnabled => const Color(0xFF4C86E9);
+  @override
+  Color get radioButtonBorderDisabled => const Color(0xFFCDCDCD);
+  @override
+  Color get radioButtonIconCircle => const Color(0xFF9E9E9E);
+  @override
+  Color get radioButtonIconEnabled => const Color(0xFF4C86E9);
+  @override
+  Color get radioButtonTextEnabled => const Color(0xFF44464E);
+  @override
+  Color get radioButtonTextDisabled => const Color(0xFF44464E);
+  @override
+  Color get radioButtonLabelEnabled => const Color(0xFF8E9192);
+  @override
+  Color get radioButtonLabelDisabled => const Color(0xFF8E9192);
 
   // info text
-  static const Color infoItemBG = Color(0xFF333942);
-  static const Color infoItemLabel = Color(0xFF9E9E9E);
-  static const Color infoItemText = Color(0xFFFFFFFF);
-  static const Color infoItemIcons = Color(0xFF4C86E9);
+  @override
+  Color get infoItemBG => const Color(0xFF333942);
+  @override
+  Color get infoItemLabel => const Color(0xFF9E9E9E);
+  @override
+  Color get infoItemText => const Color(0xFFFFFFFF);
+  @override
+  Color get infoItemIcons => const Color(0xFF4C86E9);
 
   // popup
-  static const Color popupBG = Color(0xFF333942);
+  @override
+  Color get popupBG => const Color(0xFF333942);
 
   // currency list
-  static const Color currencyListItemBG = Color(0xFF35383D);
+  @override
+  Color get currencyListItemBG => const Color(0xFF35383D);
 
   // bottom nav
-  static const Color stackWalletBG = Color(0xFF35383D);
-  static const Color stackWalletMid = Color(0xFF292D34);
-  static const Color stackWalletBottom = Color(0xFFFFFFFF);
-  static const Color bottomNavShadow = Color(0xFF282E33);
+  @override
+  Color get stackWalletBG => const Color(0xFF35383D);
+  @override
+  Color get stackWalletMid => const Color(0xFF292D34);
+  @override
+  Color get stackWalletBottom => const Color(0xFFFFFFFF);
+  @override
+  Color get bottomNavShadow => const Color(0xFF282E33);
 }
