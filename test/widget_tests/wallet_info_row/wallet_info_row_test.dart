@@ -64,5 +64,6 @@ void main() {
     );
 
     expect(find.text("some wallet"), findsOneWidget);
+    expect(find.byType(WalletInfoRowBalanceFuture), findsOneWidget);
   });
 }

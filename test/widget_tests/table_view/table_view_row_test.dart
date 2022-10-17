@@ -27,7 +27,7 @@ import 'table_view_row_test.mocks.dart';
   MockSpec<CoinServiceAPI>(returnNullOnMissingStub: true)
 ])
 void main() {
-  testWidgets('Blah blah', (widgetTester) async {
+  testWidgets('Test table view row', (widgetTester) async {
     final mockWallet = MockWallets();
     final CoinServiceAPI wallet = MockBitcoinWallet();
     when(wallet.coin).thenAnswer((_) => Coin.bitcoin);
@@ -70,22 +70,6 @@ void main() {
         ),
       ),
     );
-
-    // await widgetTester.pumpWidget(
-    //   MaterialApp(
-    //     theme: ThemeData(
-    //       extensions: [
-    //         StackColors.fromStackColorTheme(LightColors()),
-    //       ],
-    //     ),
-    //     home: Material(
-    //       child: TableViewRow(cells: [
-    //         for (int j = 1; j <= 5; j++)
-    //           TableViewCell(flex: 16, child: Text("Some Text ${j}"))
-    //       ], expandingChild: CoinWalletsTable(walletIds: walletIds)),
-    //     ),
-    //   ),
-    // );
 
     expect(find.text("Some Text 1"), findsOneWidget);
     expect(find.byType(TableViewRow), findsWidgets);
