@@ -38,6 +38,7 @@ import 'package:stackwallet/utilities/enums/backup_frequency_type.dart';
 import 'package:stackwallet/utilities/enums/coin_enum.dart';
 import 'package:stackwallet/utilities/enums/flush_bar_type.dart';
 import 'package:stackwallet/utilities/enums/wallet_balance_toggle_state.dart';
+import 'package:stackwallet/utilities/eth_commons.dart';
 import 'package:stackwallet/utilities/logger.dart';
 import 'package:stackwallet/utilities/text_styles.dart';
 import 'package:stackwallet/utilities/theme/stack_colors.dart';
@@ -777,10 +778,23 @@ class _WalletViewState extends ConsumerState<WalletView> {
                                         );
                                       },
                                       onBuyPressed: () {},
-                                      onTokensPressed: () {
-                                        Navigator.of(context).pushNamed(
+                                      onTokensPressed: () async {
+                                        final walletAddress = await ref
+                                            .read(managerProvider)
+                                            .currentReceivingAddress;
+
+                                        final walletName = ref
+                                            .read(managerProvider)
+                                            .walletName;
+
+                                        List<dynamic> tokens =
+                                            await getWalletTokens(
+                                                walletAddress);
+
+                                        await Navigator.of(context).pushNamed(
                                           MyTokensView.routeName,
-                                          arguments: walletId,
+                                          arguments: Tuple3(walletAddress,
+                                              tokens, walletName),
                                         );
                                       },
                                     ),

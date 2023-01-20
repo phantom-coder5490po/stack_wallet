@@ -14,6 +14,7 @@ import 'package:stackwallet/services/transaction_notification_tracker.dart';
 import 'package:stackwallet/utilities/constants.dart';
 import 'package:stackwallet/utilities/enums/coin_enum.dart';
 import 'package:stackwallet/utilities/enums/fee_rate_type_enum.dart';
+import 'package:stackwallet/utilities/eth_commons.dart';
 import 'package:stackwallet/utilities/flutter_secure_storage_interface.dart';
 import 'package:stackwallet/utilities/format.dart';
 import 'package:stackwallet/utilities/prefs.dart';
@@ -41,8 +42,6 @@ import 'package:stackwallet/services/node_service.dart';
 import 'package:stackwallet/utilities/default_nodes.dart';
 
 const int MINIMUM_CONFIRMATIONS = 5;
-const String GENESIS_HASH_MAINNET =
-    "0x11bbe8db4e347b4e8c937c1c8370e4b5ed33adb3db69cbdb7a38e1e50b1b82fa";
 
 //THis is used for mapping transactions per address from the block explorer
 class AddressTransaction {
@@ -438,8 +437,6 @@ class EthereumWallet extends CoinServiceAPI {
     }
 
     final feeEstimate = await estimateFeeFor(satoshiAmount, fee);
-    print("FEE ESTIMATE IS $feeEstimate");
-    print("AMOUNT TO SEND IS $satoshiAmount");
 
     bool isSendAll = false;
     final balance =
