@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:bip32/bip32.dart' as bip32;
 import 'package:bip47/bip47.dart';
 import 'package:bip47/src/util.dart';
 import 'package:bitcoindart/bitcoindart.dart' as btc_dart;
@@ -10,38 +11,57 @@ import 'package:isar/isar.dart';
 import 'package:pointycastle/digests/sha256.dart';
 import 'package:stackwallet/exceptions/wallet/insufficient_balance_exception.dart';
 import 'package:stackwallet/exceptions/wallet/paynym_send_exception.dart';
-import 'package:stackwallet/hive/db.dart';
 import 'package:stackwallet/models/isar/models/isar_models.dart';
 import 'package:stackwallet/services/coins/dogecoin/dogecoin_wallet.dart';
 import 'package:stackwallet/utilities/address_utils.dart';
+import 'package:stackwallet/utilities/bip32_utils.dart';
 import 'package:stackwallet/utilities/format.dart';
 import 'package:stackwallet/utilities/logger.dart';
 import 'package:tuple/tuple.dart';
 
+const kPaynymDerivePath = "m/47'/0'/0'";
+
 extension PayNym on DogecoinWallet {
+  // generate bip32 payment code root
+  Future<bip32.BIP32> getRootNode({required List<String> mnemonic}) async {
+    final root = await Bip32Utils.getBip32Root(mnemonic.join(" "), network);
+    return root;
+  }
+
   // fetch or generate this wallet's bip47 payment code
   Future<PaymentCode> getPaymentCode() async {
-    final paymentCodeString = DB.instance
-        .get<dynamic>(boxName: walletId, key: "paymentCodeString") as String?;
+    final address = await db
+        .getAddresses(walletId)
+        .filter()
+        .subTypeEqualTo(AddressSubType.paynymNotification)
+        .findFirst();
     PaymentCode paymentCode;
-    if (paymentCodeString == null) {
-      final node = getBip32Root((await mnemonic).join(" "), network)
-          .derivePath("m/47'/0'/0'");
+    if (address == null) {
+      final root = await getRootNode(mnemonic: await mnemonic);
+      final node = root.derivePath(kPaynymDerivePath);
       paymentCode =
           PaymentCode.initFromPubKey(node.publicKey, node.chainCode, network);
-      await DB.instance.put<dynamic>(
-          boxName: walletId,
-          key: "paymentCodeString",
-          value: paymentCode.toString());
+
+      await db.putAddress(
+        Address(
+          walletId: walletId,
+          value: paymentCode.notificationAddress(),
+          publicKey: paymentCode.getPubKey(),
+          derivationIndex: 0,
+          type: AddressType.p2pkh, // todo change this for btc
+          subType: AddressSubType.paynymNotification,
+          otherData: paymentCode.toString(),
+        ),
+      );
     } else {
-      paymentCode = PaymentCode.fromPaymentCode(paymentCodeString, network);
+      paymentCode = PaymentCode.fromPaymentCode(address.otherData!, network);
     }
     return paymentCode;
   }
 
   Future<Uint8List> signWithNotificationKey(Uint8List data) async {
-    final node = getBip32Root((await mnemonic).join(" "), network)
-        .derivePath("m/47'/0'/0'");
+    final root = await getRootNode(mnemonic: await mnemonic);
+    final node = root.derivePath(kPaynymDerivePath);
     final pair =
         btc_dart.ECPair.fromPrivateKey(node.privateKey!, network: network);
     final signed = pair.sign(SHA256Digest().process(data));
@@ -52,92 +72,17 @@ extension PayNym on DogecoinWallet {
     final bytes =
         await signWithNotificationKey(Uint8List.fromList(utf8.encode(data)));
     return Format.uint8listToString(bytes);
-    // final bytes =
-    //     await signWithNotificationKey(Uint8List.fromList(utf8.encode(data)));
-    // return Format.uint8listToString(bytes);
-  }
-
-  /// Update cached lists of notification transaction IDs.
-  /// Returns true if there are new notification transactions found since last
-  /// checked.
-  Future<bool> checkForNotificationTransactions() async {
-    final myPCode = await getPaymentCode();
-
-    final transactionIds = await electrumXClient.getHistory(
-      scripthash: AddressUtils.convertToScriptHash(
-        myPCode.notificationAddress(),
-        network,
-      ),
-    );
-
-    final confirmedNotificationTransactionIds = DB.instance.get<dynamic>(
-          boxName: walletId,
-          key: "confirmedNotificationTransactionIds",
-        ) as Set? ??
-        {};
-
-    final unconfirmedNotificationTransactionIds = DB.instance.get<dynamic>(
-          boxName: walletId,
-          key: "unconfirmedNotificationTransactionIds",
-        ) as Set? ??
-        {};
-
-    // since we are only checking for newly found transactions here we can use the sum
-    final totalCount = confirmedNotificationTransactionIds.length +
-        unconfirmedNotificationTransactionIds.length;
-
-    for (final entry in transactionIds) {
-      final txid = entry["tx_hash"] as String;
-
-      final tx = await cachedElectrumXClient.getTransaction(
-        txHash: txid,
-        coin: coin,
-      );
-
-      // check if tx is confirmed
-      if ((tx["confirmations"] as int? ?? 0) > MINIMUM_CONFIRMATIONS) {
-        // remove it from unconfirmed set
-        unconfirmedNotificationTransactionIds.remove(txid);
-
-        // add it to confirmed set
-        confirmedNotificationTransactionIds.add(txid);
-      } else {
-        // otherwise add it to the unconfirmed set
-        unconfirmedNotificationTransactionIds.add(txid);
-      }
-    }
-
-    final newTotalCount = confirmedNotificationTransactionIds.length +
-        unconfirmedNotificationTransactionIds.length;
-
-    return newTotalCount > totalCount;
-  }
-
-  /// return the notification tx sent from my wallet if it exists
-  Future<Transaction?> hasSentNotificationTx(PaymentCode pCode) async {
-    final tx = await db
-        .getTransactions(walletId)
-        .filter()
-        .address((q) => q.valueEqualTo(pCode.notificationAddress()))
-        .findFirst();
-    return tx;
   }
 
   void preparePaymentCodeSend(PaymentCode pCode) async {
-    final notifTx = await hasSentNotificationTx(pCode);
-    final currentHeight = await chainHeight;
-
-    if (notifTx == null) {
+    if (!hasConnected(pCode.notificationAddress())) {
       throw PaynymSendException("No notification transaction sent to $pCode");
-    } else if (!notifTx.isConfirmed(currentHeight, MINIMUM_CONFIRMATIONS)) {
-      throw PaynymSendException(
-          "Notification transaction sent to $pCode has not confirmed yet");
     } else {
-      final node = getBip32Root((await mnemonic).join(" "), network)
-          .derivePath("m/47'/0'/0'");
+      final root = await getRootNode(mnemonic: await mnemonic);
+      final node = root.derivePath(kPaynymDerivePath);
       final sendToAddress = await nextUnusedSendAddressFrom(
-        pCode,
-        node.derive(0).privateKey!,
+        pCode: pCode,
+        privateKey: node.derive(0).privateKey!,
       );
 
       // todo: Actual transaction build
@@ -146,22 +91,21 @@ extension PayNym on DogecoinWallet {
 
   /// get the next unused address to send to given the receiver's payment code
   /// and your own private key
-  Future<String> nextUnusedSendAddressFrom(
-    PaymentCode pCode,
-    Uint8List privateKey,
-  ) async {
+  Future<String> nextUnusedSendAddressFrom({
+    required PaymentCode pCode,
+    required Uint8List privateKey,
+    int startIndex = 0,
+  }) async {
     // https://en.bitcoin.it/wiki/BIP_0047#Path_levels
     const maxCount = 2147483647;
 
     final paymentAddress = PaymentAddress.initWithPrivateKey(
       privateKey,
       pCode,
-      0, // initial index to check
+      startIndex, // initial index to check
     );
 
-    for (paymentAddress.index = 0;
-        paymentAddress.index <= maxCount;
-        paymentAddress.index++) {
+    for (; paymentAddress.index <= maxCount; paymentAddress.index++) {
       final address = paymentAddress.getSendAddress();
 
       final transactionIds = await electrumXClient.getHistory(
@@ -208,7 +152,7 @@ extension PayNym on DogecoinWallet {
     return result;
   }
 
-  Future<Map<String, dynamic>> buildNotificationTx({
+  Future<Map<String, dynamic>> prepareNotificationTx({
     required int selectedTxFeeRate,
     required String targetPaymentCodeString,
     int additionalOutputs = 0,
@@ -370,7 +314,7 @@ extension PayNym on DogecoinWallet {
       // if we get here we do not have enough funds to cover the tx total so we
       // check if we have any more available outputs and try again
       if (spendableOutputs.length > outputsBeingUsed) {
-        return buildNotificationTx(
+        return prepareNotificationTx(
           selectedTxFeeRate: selectedTxFeeRate,
           targetPaymentCodeString: targetPaymentCodeString,
           additionalOutputs: additionalOutputs + 1,
@@ -462,7 +406,7 @@ extension PayNym on DogecoinWallet {
     return Tuple2(builtTx.toHex(), builtTx.virtualSize());
   }
 
-  Future<String> confirmNotificationTx(
+  Future<String> broadcastNotificationTx(
       {required Map<String, dynamic> preparedTx}) async {
     try {
       Logging.instance.log("confirmNotificationTx txData: $preparedTx",
@@ -471,11 +415,16 @@ extension PayNym on DogecoinWallet {
           rawTx: preparedTx["hex"] as String);
       Logging.instance.log("Sent txHash: $txHash", level: LogLevel.Info);
 
-      await updatePaynymNotificationInfo(
-        txid: txHash,
-        confirmed: false,
-        paymentCodeString: preparedTx["address"] as String,
-      );
+      // TODO: only refresh transaction data
+      try {
+        await refresh();
+      } catch (e) {
+        Logging.instance.log(
+          "refresh() failed in confirmNotificationTx ($walletName::$walletId): $e",
+          level: LogLevel.Error,
+        );
+      }
+
       return txHash;
     } catch (e, s) {
       Logging.instance.log("Exception rethrown from confirmSend(): $e\n$s",
@@ -484,63 +433,12 @@ extension PayNym on DogecoinWallet {
     }
   }
 
-  // Future<bool> hasConfirmedNotificationTxSentTo(
-  //     String paymentCodeString) async {
-  //   final targetPaymentCode =
-  //       PaymentCode.fromPaymentCode(paymentCodeString, network);
-  //   final targetNotificationAddress = targetPaymentCode.notificationAddress();
-  //
-  //   final myTxHistory = (await transactionData)
-  //       .getAllTransactions()
-  //       .entries
-  //       .map((e) => e.value)
-  //       .where((e) =>
-  //           e.txType == "Sent" && e.address == targetNotificationAddress);
-  //
-  //   return myTxHistory.isNotEmpty;
-  // }
-
   bool hasConnected(String paymentCodeString) {
-    return getPaynymNotificationTxInfo()
-        .values
-        .where((e) => e["paymentCodeString"] == paymentCodeString)
-        .isNotEmpty;
-  }
-
-  bool hasConnectedConfirmed(String paymentCodeString) {
-    return getPaynymNotificationTxInfo()
-        .values
-        .where((e) =>
-            e["paymentCodeString"] == paymentCodeString &&
-            e["confirmed"] == true)
-        .isNotEmpty;
-  }
-
-  // fetch paynym notification tx meta data
-  Map<String, dynamic> getPaynymNotificationTxInfo() {
-    final map = DB.instance.get<dynamic>(
-            boxName: walletId, key: "paynymNotificationTxInfo") as Map? ??
-        {};
-
-    return Map<String, dynamic>.from(map);
-  }
-
-  // add/update paynym notification tx meta data entry
-  Future<void> updatePaynymNotificationInfo({
-    required String txid,
-    required bool confirmed,
-    required String paymentCodeString,
-  }) async {
-    final data = getPaynymNotificationTxInfo();
-    data[txid] = {
-      "txid": txid,
-      "confirmed": confirmed,
-      "paymentCodeString": paymentCodeString,
-    };
-    await DB.instance.put<dynamic>(
-      boxName: walletId,
-      key: "paynymNotificationTxInfo",
-      value: data,
-    );
+    return db
+            .getTransactions(walletId)
+            .filter()
+            .address((q) => q.valueEqualTo(paymentCodeString))
+            .countSync() >
+        0;
   }
 }
