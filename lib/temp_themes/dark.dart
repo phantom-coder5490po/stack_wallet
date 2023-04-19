@@ -1,51 +1,63 @@
 final Map<String, dynamic> darkJson = {
   "name": "Dark",
-  "assetBundleUrl": "",
-  "brightness": "", //TO - Brightness
-  "icon_colors": {
-    "bitcoin": "0xFFFCC17B",
-    "litecoin": "0xFF7FA6E1",
-    "bitcoincash": "0xFF7BCFB8",
-    "firo": "0xFFFF897A",
-    "dogecoin": "0xFFFFE079",
-    "epicCash": "0xFFC5C7CB",
-    "ethereum": "0xFFA7ADE9",
-    "monero": "0xFFFF9E6B",
-    "namecoin": "0xFF91B1E1",
-    "wownero": "0xFFED80C1",
-    "particl": "0xFF8175BD"
-  },
-  "background_colors": {
-    "background": "0xFF2A2D34",
-    "backgroundAppBar": "0xFF2A2D34overlay"
-  },
-  "gradients": {
-    "background": {
-      "type": "Linear",
-      "begin": {"x": 0, "y": 1},
-      "end": {"x": -1, "y": 1},
-      "colors": ["0xFF638227", "0xFF638227"]
-    }
+  "asset_bundle_url": "",
+  "brightness": "dark",
+  "colors": {
+    "coin_colors": {
+      "bitcoin": "0xFFFCC17B",
+      "litecoin": "0xFF7FA6E1",
+      "bitcoincash": "0xFF7BCFB8",
+      "firo": "0xFFFF897A",
+      "dogecoin": "0xFFFFE079",
+      "epicCash": "0xFFC5C7CB",
+      "ethereum": "0xFFA7ADE9",
+      "monero": "0xFFFF9E6B",
+      "namecoin": "0xFF91B1E1",
+      "wownero": "0xFFED80C1",
+      "particl": "0xFF8175BD"
+    },
+    "background_colors": {
+      "background": "0xFF2A2D34",
+      "backgroundAppBar": "0xFF2A2D34"
+    },
+    "accent_colors": {
+      "blue": "0xFF4C86E9",
+      "green": "0xFF4CC0A0",
+      "yellow": "0xFFF7D65D",
+      "red": "0xFFD34E50",
+      "orange": "0xFFFEA68D",
+      "dark": "0xFFF3F3F3"
+    },
+    "text_colors": {
+      "dark_one": "0xFFF3F3F3",
+      "dark_two": "0xFFDBDBDB",
+      "dark_three": "0xFFEEEFF1",
+      "white": "0xFF232323",
+      "favorite": "0xFF232323",
+      "error": "0xFFF37475",
+      "restore": "0xFF111215"
+    },
+    "button_text_colors": {
+      "primary": "0xFFFFFFFF",
+      "secondary": "0xFFFFFFFF",
+      "primary_disabled": "0xFFFFFFFF",
+      "secondary_disabled": "0xFF6A6C71",
+      "border": "0xFF4C86E9",
+      "disabled": "0xFF314265",
+      "borderless": "0xFF4C86E9",
+      "borderless_disabled": "0xFFB6B6B6"
+    },
+    "switch_colors": {
+      "bg_on": "0xFF4C86E9",
+      "bg_off": "0xFFC1D9FF",
+      "bg_disabled": "0xFFB5B7BA",
+      "circle_on": "0xFFC9DDFF",
+      "circle_off": "0xFFFFFFFF",
+      "circle_disabled": "0xFFFFFFFF"
+    },
   },
   "overlay": "0xFF111215",
-  "accent_colors": {
-    "blue": "0xFF4C86E9",
-    "green": "0xFF4CC0A0",
-    "yellow": "0xFFF7D65D",
-    "red": "0xFFD34E50",
-    "orange": "0xFFFEA68D",
-    "dark": "0xFFF3F3F3"
-  },
   "shadow": "0x0F2D3132",
-  "text_colors": {
-    "dark_one": "0xFFF3F3F3",
-    "dark_two": "0xFFDBDBDB",
-    "dark_three": "0xFFEEEFF1",
-    "white": "0xFF232323",
-    "favorite": "0xFF232323",
-    "error": "0xFFF37475",
-    "restore": "0xFF111215"
-  },
   "text_subtitles": {
     "subtitle_one": "0xFF9E9E9E",
     "subtitle_two": "0xFF969696",
@@ -54,29 +66,11 @@ final Map<String, dynamic> darkJson = {
     "subtitle_five": "0xFF747778",
     "subtitle_six": "0xFF414141"
   },
-  "button_text_colors": {
-    "primary": "0xFFFFFFFF",
-    "secondary": "0xFFFFFFFF",
-    "primary_disabled": "0xFFFFFFFF",
-    "secondary_disabled": "0xFF6A6C71",
-    "border": "0xFF4C86E9",
-    "disabled": "0xFF314265",
-    "borderless": "0xFF4C86E9",
-    "borderless_disabled": "0xFFB6B6B6"
-  },
   "number_text_default": "0xFFFFFFFF",
   "numpad_text_default": "0xFFFFFFFF",
   "bottom_nav_text": "0xFFFFFFFF",
   "custom_text_button_enabled_text": "0xFF4C86E9",
   "custom_text_button_disabled_text": "0xFF9E9E9E",
-  "switch_colors": {
-    "bg_on": "0xFF4C86E9",
-    "bg_off": "0xFFC1D9FF",
-    "bg_disabled": "0xFFB5B7BA",
-    "circle_on": "0xFFC9DDFF",
-    "circle_off": "0xFFFFFFFF",
-    "circle_disabled": "0xFFFFFFFF"
-  },
   "step_indicator": {
     "bg_check": "0xFF4C86E9",
     "bg_number": "0xFF4C86E9",
