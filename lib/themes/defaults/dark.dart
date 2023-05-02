@@ -49,7 +49,7 @@ final Map<String, dynamic> darkJson = {
     "button_back_border_secondary_disabled": "0xFF3B3F46",
     "number_back_default": "0xFF484B51",
     "numpad_back_default": "0xFF4C86E9",
-    "button_nav_back": "0xFF3E4148",
+    "bottom_nav_back": "0xFF3E4148",
     "button_text_primary": "0xFFFFFFFF",
     "button_text_secondary": "0xFFFFFFFF",
     "button_text_primary_disabled": "0xFFFFFFFF",
