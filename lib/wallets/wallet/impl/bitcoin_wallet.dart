@@ -1,9 +1,8 @@
 import 'package:isar/isar.dart';
 import 'package:stackwallet/models/isar/models/blockchain_data/address.dart';
-import 'package:stackwallet/services/event_bus/events/global/updated_in_background_event.dart';
-import 'package:stackwallet/services/event_bus/global_event_bus.dart';
 import 'package:stackwallet/utilities/amount/amount.dart';
 import 'package:stackwallet/utilities/enums/coin_enum.dart';
+import 'package:stackwallet/utilities/extensions/extensions.dart';
 import 'package:stackwallet/wallets/crypto_currency/coins/bitcoin.dart';
 import 'package:stackwallet/wallets/wallet/intermediate/bip39_hd_wallet.dart';
 import 'package:stackwallet/wallets/wallet/mixins/electrumx_mixin.dart';
@@ -17,7 +16,8 @@ class BitcoinWallet extends Bip39HDWallet with ElectrumXMixin {
 
   // ===========================================================================
 
-  Future<List<Address>> _fetchAllOwnAddresses() async {
+  @override
+  Future<List<Address>> fetchAllOwnAddresses() async {
     final allAddresses = await mainDB
         .getAddresses(walletId)
         .filter()
@@ -35,68 +35,58 @@ class BitcoinWallet extends Bip39HDWallet with ElectrumXMixin {
   // ===========================================================================
 
   @override
-  Future<void> refresh() {
-    // TODO: implement refresh
-    throw UnimplementedError();
-  }
-
-  @override
   Future<void> updateTransactions() async {
     final currentChainHeight = await fetchChainHeight();
 
+    // TODO: [prio=med] switch to V2 transactions
     final data = await fetchTransactionsV1(
-      addresses: await _fetchAllOwnAddresses(),
+      addresses: await fetchAllOwnAddresses(),
       currentChainHeight: currentChainHeight,
     );
 
     await mainDB.addNewTransactionData(
       data
-          .map(
-            (e) => Tuple2(
-              e.transaction,
-              e.address,
-            ),
-          )
+          .map((e) => Tuple2(
+                e.transaction,
+                e.address,
+              ))
           .toList(),
       walletId,
     );
+  }
 
-    // TODO: [prio=med] get rid of this and watch isar instead
-    // quick hack to notify manager to call notifyListeners if
-    // transactions changed
-    if (data.isNotEmpty) {
-      GlobalEventBus.instance.fire(
-        UpdatedInBackgroundEvent(
-          "Transactions updated/added for: $walletId ${info.name}",
-          walletId,
-        ),
-      );
+  @override
+  ({String? blockedReason, bool blocked}) checkBlockUTXO(
+    Map<String, dynamic> jsonUTXO,
+    String? scriptPubKeyHex,
+    Map<String, dynamic>? jsonTX,
+  ) {
+    bool blocked = false;
+    String? blockedReason;
+
+    if (jsonTX != null) {
+      // check for bip47 notification
+      final outputs = jsonTX["vout"] as List;
+      for (final output in outputs) {
+        List<String>? scriptChunks =
+            (output['scriptPubKey']?['asm'] as String?)?.split(" ");
+        if (scriptChunks?.length == 2 && scriptChunks?[0] == "OP_RETURN") {
+          final blindedPaymentCode = scriptChunks![1];
+          final bytes = blindedPaymentCode.toUint8ListFromHex;
+
+          // https://en.bitcoin.it/wiki/BIP_0047#Sending
+          if (bytes.length == 80 && bytes.first == 1) {
+            blocked = true;
+            blockedReason = "Paynym notification output. Incautious "
+                "handling of outputs from notification transactions "
+                "may cause unintended loss of privacy.";
+            break;
+          }
+        }
+      }
     }
-  }
 
-  @override
-  Future<void> updateUTXOs() {
-    // TODO: implement updateUTXOs
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<bool> pingCheck() async {
-    try {
-      final result = await electrumX.ping();
-      return result;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  @override
-  Future<void> updateChainHeight() async {
-    final height = await fetchChainHeight();
-    await info.updateCachedChainHeight(
-      newHeight: height,
-      isar: mainDB.isar,
-    );
+    return (blockedReason: blockedReason, blocked: blocked);
   }
 
   @override
@@ -107,11 +97,5 @@ class BitcoinWallet extends Bip39HDWallet with ElectrumXMixin {
               (feeRatePerKB / 1000).ceil()),
       fractionDigits: info.coin.decimals,
     );
-  }
-
-  @override
-  Future<void> checkReceivingAddressForTransactions() {
-    // TODO: implement checkReceivingAddressForTransactions
-    throw UnimplementedError();
   }
 }
