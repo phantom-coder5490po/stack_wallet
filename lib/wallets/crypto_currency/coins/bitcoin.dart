@@ -19,6 +19,10 @@ class Bitcoin extends Bip39HDCurrency {
   }
 
   @override
+  // change this to change the number of confirms a tx needs in order to show as confirmed
+  int get minConfirms => 1;
+
+  @override
   List<DerivePathType> get supportedDerivationPathTypes => [
         DerivePathType.bip44,
         DerivePathType.bip49,
@@ -96,7 +100,7 @@ class Bitcoin extends Bip39HDCurrency {
         throw Exception("Invalid Bitcoin network wif used!");
     }
 
-    int purpose;
+    final int purpose;
     switch (derivePathType) {
       case DerivePathType.bip44:
         purpose = 44;
@@ -161,10 +165,6 @@ class Bitcoin extends Bip39HDCurrency {
         throw Exception("DerivePathType $derivePathType not supported");
     }
   }
-
-  @override
-  // change this to change the number of confirms a tx needs in order to show as confirmed
-  int get minConfirms => 1;
 
   @override
   bool validateAddress(String address) {
