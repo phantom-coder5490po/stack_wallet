@@ -42,6 +42,7 @@ import 'package:stackwallet/wallets/crypto_currency/coins/wownero.dart';
 import 'package:stackwallet/wallets/crypto_currency/crypto_currency.dart';
 import 'package:stackwallet/wallets/models/tx_data.dart';
 import 'package:stackwallet/wallets/wallet/intermediate/cryptonote_wallet.dart';
+import 'package:stackwallet/wallets/wallet/wallet.dart';
 import 'package:stackwallet/wallets/wallet/wallet_mixin_interfaces/multi_address_interface.dart';
 import 'package:tuple/tuple.dart';
 
@@ -312,6 +313,7 @@ class WowneroWallet extends CryptonoteWallet with MultiAddressInterface {
       }
       cwWalletBase = (await cwWalletService!.openWallet(walletId, password))
           as WowneroWalletBase;
+      unawaited(_start());
     } else {
       WalletInfo walletInfo;
       WalletCredentials credentials;
@@ -358,11 +360,21 @@ class WowneroWallet extends CryptonoteWallet with MultiAddressInterface {
         //         2))); // subtract a couple days to ensure we have a buffer for SWB
         final bufferedCreateHeight = getSeedHeightSync(wallet!.seed.trim());
 
-        // TODO: info.updateRestoreHeight
-        await DB.instance.put<dynamic>(
-            boxName: walletId,
-            key: "restoreHeight",
-            value: bufferedCreateHeight);
+        await info.updateRestoreHeight(
+          newRestoreHeight: bufferedCreateHeight,
+          isar: mainDB.isar,
+        );
+
+        // special case for xmr/wow. Normally mnemonic + passphrase is saved
+        // before wallet.init() is called
+        await secureStorageInterface.write(
+          key: Wallet.mnemonicKey(walletId: walletId),
+          value: wallet.seed.trim(),
+        );
+        await secureStorageInterface.write(
+          key: Wallet.mnemonicPassphraseKey(walletId: walletId),
+          value: "",
+        );
 
         walletInfo.restoreHeight = bufferedCreateHeight;
 
@@ -372,6 +384,7 @@ class WowneroWallet extends CryptonoteWallet with MultiAddressInterface {
 
         cwWalletBase?.close();
         cwWalletBase = wallet as WowneroWalletBase;
+        unawaited(_start());
       } catch (e, s) {
         Logging.instance.log("$e\n$s", level: LogLevel.Fatal);
         cwWalletBase?.close();
@@ -379,7 +392,7 @@ class WowneroWallet extends CryptonoteWallet with MultiAddressInterface {
       await updateNode();
       await cwWalletBase?.startSync();
 
-      cwWalletBase?.close();
+      // cwWalletBase?.close();
     }
 
     return super.init();
@@ -723,6 +736,31 @@ class WowneroWallet extends CryptonoteWallet with MultiAddressInterface {
 
   // ====== private ============================================================
 
+  Future<void> _start() async {
+    cwWalletBase?.onNewBlock = onNewBlock;
+    cwWalletBase?.onNewTransaction = onNewTransaction;
+    cwWalletBase?.syncStatusChanged = syncStatusChanged;
+
+    if (cwWalletBase != null && !(await cwWalletBase!.isConnected())) {
+      final node = getCurrentNode();
+      final host = Uri.parse(node.host).host;
+      await cwWalletBase?.connectToNode(
+        node: Node(
+          uri: "$host:${node.port}",
+          type: WalletType.monero,
+          trusted: node.trusted ?? false,
+        ),
+      );
+    }
+    await cwWalletBase?.startSync();
+    unawaited(refresh());
+    _autoSaveTimer?.cancel();
+    _autoSaveTimer = Timer.periodic(
+      const Duration(seconds: 193),
+      (_) async => await cwWalletBase?.save(),
+    );
+  }
+
   void onNewBlock({required int height, required int blocksLeft}) {
     _currentKnownChainHeight = height;
     updateChainHeight();
@@ -742,7 +780,7 @@ class WowneroWallet extends CryptonoteWallet with MultiAddressInterface {
   void syncStatusChanged() async {
     final syncStatus = cwWalletBase?.syncStatus;
     if (syncStatus != null) {
-      if (syncStatus.progress() == 1) {
+      if (syncStatus.progress() == 1 && refreshMutex.isLocked) {
         refreshMutex.release();
       }
 
