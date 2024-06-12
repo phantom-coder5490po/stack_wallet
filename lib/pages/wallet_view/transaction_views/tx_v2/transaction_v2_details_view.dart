@@ -58,6 +58,7 @@ import '../../sub_widgets/tx_icon.dart';
 import '../../wallet_view.dart';
 import '../dialogs/cancelling_transaction_progress_dialog.dart';
 import '../edit_note_view.dart';
+import 'boost_transaction_view.dart';
 
 class TransactionV2DetailsView extends ConsumerStatefulWidget {
   const TransactionV2DetailsView({
@@ -1347,7 +1348,41 @@ class _TransactionV2DetailsViewState
                                               CustomTextButton(
                                                 text: "Boost transaction",
                                                 onTap: () async {
-                                                  // TODO [prio=high]: Show RBF UI.
+                                                  if (Util.isDesktop) {
+                                                    await showDialog<void>(
+                                                      context: context,
+                                                      builder: (context) =>
+                                                          DesktopDialog(
+                                                        maxHeight:
+                                                            MediaQuery.of(
+                                                                        context)
+                                                                    .size
+                                                                    .height -
+                                                                64,
+                                                        maxWidth: 580,
+                                                        child:
+                                                            BoostTransactionView(
+                                                          transaction:
+                                                              _transaction,
+                                                          coin: coin,
+                                                          walletId: walletId,
+                                                        ),
+                                                      ),
+                                                    );
+                                                  } else {
+                                                    unawaited(
+                                                      Navigator.of(context)
+                                                          .pushNamed(
+                                                        BoostTransactionView
+                                                            .routeName,
+                                                        arguments: (
+                                                          tx: _transaction,
+                                                          coin: coin,
+                                                          walletId: walletId,
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }
                                                 },
                                               ),
                                           ],
